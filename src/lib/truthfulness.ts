@@ -126,7 +126,7 @@ export function emailOptOutFooter(agentAddress?: string): string {
     : "Postal address (required by law — add your business address here before sending):";
   return [
     "----------------------------------------------",
-    "You're receiving this email because you asked to hear about new listings from me. If you'd rather not receive these emails, just reply to this one and I'll take you off my list.",
+    "You're receiving this email from me about new listings. If you'd rather not receive these emails, just reply to this one and I'll take you off my list.",
     addressLine,
   ].join("\n");
 }
@@ -145,7 +145,7 @@ export function ensureEmailOptOut(text: string, agentAddress?: string): string {
   // One of the two exists — append only what's missing so the model's own
   // wording (if compliant) survives.
   if (!hasOptOut) {
-    return `${text.trimEnd()}\n\nYou're receiving this email because you asked to hear about new listings from me. If you'd rather not receive these emails, just reply to this one and I'll take you off my list.`;
+    return `${text.trimEnd()}\n\nYou're receiving this email from me about new listings. If you'd rather not receive these emails, just reply to this one and I'll take you off my list.`;
   }
   const addressLine = agentAddress?.trim()
     ? `Postal address: ${agentAddress.trim()}`
