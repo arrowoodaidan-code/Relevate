@@ -72,6 +72,8 @@ async function purgeFixtureRows(): Promise<void> {
     `;
     await sql`DELETE FROM properties WHERE user_id IN (SELECT id FROM users WHERE email = ${email})`;
     await sql`DELETE FROM sessions WHERE user_id IN (SELECT id FROM users WHERE email = ${email})`;
+    // generated_images keys on user_id — must go before the users row (FK).
+    await sql`DELETE FROM generated_images WHERE user_id IN (SELECT id FROM users WHERE email = ${email})`;
     await sql`DELETE FROM users WHERE email = ${email}`;
   }
 }

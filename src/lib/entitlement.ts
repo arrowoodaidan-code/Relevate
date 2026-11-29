@@ -95,7 +95,8 @@ export interface EntitlementRefusal {
     | "TRIAL_LIMIT_REACHED"
     | "NO_PLAN"
     | "SUBSCRIPTION_INACTIVE"
-    | "PLAN_LIMIT_REACHED";
+    | "PLAN_LIMIT_REACHED"
+    | "IMAGE_LIMIT_REACHED";
   message: string;
   upgrade: { url: string; label: string };
 }
@@ -104,6 +105,14 @@ export interface EntitlementRefusal {
 const STARTER_CHECKOUT_URL = PAYMENT_LINKS.starter_monthly;
 const UPGRADE_STARTER = { url: STARTER_CHECKOUT_URL, label: "Upgrade to Starter — $39/month" };
 const UPGRADE_PRICING = { url: "/pricing", label: "View plans" };
+/** Live Stripe checkouts for the tiers above Starter — the next tier up from a capped plan. */
+const UPGRADE_PRO = { url: PAYMENT_LINKS.pro, label: "Upgrade to Pro — $79/month" };
+const UPGRADE_TEAM = { url: PAYMENT_LINKS.team, label: "Upgrade to Team — $199/month" };
+
+/** The checkout one tier above a capped monthly plan (Starter → Pro → Team). */
+function nextTierUpgradeFor(tier: string): { url: string; label: string } {
+  return tier === "pro" ? UPGRADE_TEAM : UPGRADE_PRO;
+}
 
 /**
  * Why this account cannot generate at all — null when generation may proceed.
@@ -160,6 +169,39 @@ export function quotaRefusalFor(ent: Entitlement, used: number): EntitlementRefu
       code: "PLAN_LIMIT_REACHED",
       message: `You've used all ${ent.limit} listings in your monthly allowance. It resets on the 1st of the month.`,
       upgrade: UPGRADE_PRICING,
+    };
+  }
+  return null;
+}
+
+/**
+ * Why this account cannot generate an IMAGE right now even though it may
+ * generate at all — the monthly image allowance is spent. `used` is
+ * countImagesThisMonth().
+ *
+ * Owner decision (2026-11-28, spec image-limits-per-tier.md): an account's
+ * monthly image allowance equals its monthly listing allowance — Starter 5,
+ * Pro 20, Team unlimited, and the 14-day trial counts as Starter. The trial
+ * limit is ent.limit (5), exactly as for listings, so the refusal message can
+ * carry it. A capped plan's prompt points at the live Stripe checkout of the
+ * NEXT tier up, not the current one.
+ */
+export function imageQuotaRefusalFor(ent: Entitlement, used: number): EntitlementRefusal | null {
+  if (ent.kind === "trial") {
+    if (ent.ended || used < ent.limit) return null;
+    return {
+      code: "IMAGE_LIMIT_REACHED",
+      message: `You've used all ${ent.limit} AI images included in your trial. Your allowance resets on the 1st — or subscribe to Starter ($39/month) to keep your account after the trial.`,
+      upgrade: UPGRADE_STARTER,
+    };
+  }
+  if (ent.kind === "plan") {
+    if (!ent.entitled && !ent.legacy) return null; // refusalFor already covers it
+    if (used < ent.limit) return null;
+    return {
+      code: "IMAGE_LIMIT_REACHED",
+      message: `You've used all ${ent.limit} AI images in your monthly allowance. It resets on the 1st of the month.`,
+      upgrade: nextTierUpgradeFor(ent.tier),
     };
   }
   return null;
