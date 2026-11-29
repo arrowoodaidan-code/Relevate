@@ -49,6 +49,7 @@ const pricingPlans = [
     yearly: annualPriceDisplay("starter_annual", "starter_monthly"),
     features: [
       { text: "Up to 5 listings/month", included: true },
+      { text: "5 AI images/month", included: true },
       { text: "Basic templates", included: true },
       { text: "Property descriptions", included: true },
       { text: "Open house flyers", included: true },
@@ -65,6 +66,7 @@ const pricingPlans = [
     yearly: annualPriceDisplay("pro_annual", "pro"),
     features: [
       { text: "Up to 20 listings/month", included: true },
+      { text: "20 AI images/month", included: true },
       { text: "All asset types", included: true },
       { text: "Email campaigns", included: true },
       { text: "Listing summaries", included: true },
@@ -80,6 +82,7 @@ const pricingPlans = [
     yearly: annualPriceDisplay("team_annual", "team"),
     features: [
       { text: "Unlimited listings", included: true },
+      { text: "Unlimited AI images", included: true },
       { text: "Multi-agent seats", included: true },
       { text: "Branded templates", included: true },
       { text: "Advanced analytics", included: true },

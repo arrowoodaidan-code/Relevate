@@ -59,6 +59,20 @@ async function migrate() {
   `;
   console.log("✓ generated_content table");
 
+  // Monthly image-quota ledger (spec image-limits-per-tier.md): one row per
+  // successful /api/generate-image call. Keys on user_id directly — image
+  // generation does not require a saved property. FK cleanup scripts must
+  // delete these rows BEFORE the users row (delete-qa-user, check-delete-property).
+  await db`
+    CREATE TABLE IF NOT EXISTS generated_images (
+      id           TEXT PRIMARY KEY,
+      user_id      TEXT NOT NULL REFERENCES users(id),
+      content_type TEXT NOT NULL,
+      created_at   TIMESTAMP NOT NULL DEFAULT NOW()
+    )
+  `;
+  console.log("✓ generated_images table");
+
   // Saved design templates (template-replica renderer persistence).
   // image_data_url holds the uploaded raster template (≤4MB base64 data URL);
   // width/height are its natural pixel dimensions (determine flyer vs social);

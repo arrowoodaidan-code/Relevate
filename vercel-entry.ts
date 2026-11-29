@@ -26,7 +26,8 @@ import { resolveRenderSuggestion } from "./src/lib/render-suggestions";
 import { captureDemoLead, validateDemoLead } from "./src/lib/leads";
 import { sendTransactionalEmail } from "./src/lib/email";
 import { countListingsThisMonth, deleteProperty, getPropertyWithContent, getUsageSummary, listProperties, upsertPropertyWithContent } from "./src/lib/properties";
-import { quotaRefusalFor, refusalFor, resolveEntitlement, type EntitlementRefusal } from "./src/lib/entitlement";
+import { quotaRefusalFor, refusalFor, resolveEntitlement, imageQuotaRefusalFor, type EntitlementRefusal } from "./src/lib/entitlement";
+import { countImagesThisMonth, recordImageGeneration } from "./src/lib/image-quota";
 import { createTemplate, deleteTemplate, getTemplate, listTemplates, updateTemplate, validateTemplatePayload } from "./src/lib/templates";
 import { createDesignTemplate, deleteDesignTemplate, getDesignTemplate, listDesignTemplates, updateDesignTemplate, validateDesignTemplatePayload } from "./src/lib/design-templates";
 import { renderDesignDoc, analyzeDesignTextFit } from "./src/lib/render-design";
@@ -774,10 +775,19 @@ export default async function vercelHandler(
         return;
       }
 
-      // Entitlement gate (no listing-quota check: image limits per tier are an
-      // owner decision not yet made — but a trial-ended / no-plan / inactive
-      // account must not burn per-image cost either).
-      const imageRefusal: EntitlementRefusal | null = refusalFor(resolveEntitlement(user));
+      // Entitlement gate — BEFORE any validation or OpenAI call, so a refused
+      // account pays nothing (an image costs real money per call). The monthly
+      // image allowance equals the listing allowance (owner decision 2026-11-28,
+      // spec image-limits-per-tier.md): trial 5 / Starter 5 / Pro 20, counted
+      // from the generated_images table — durable across restarts and sessions.
+      // demo/Team are unlimited (no counter at all); an unknown tier resolves to
+      // no_plan via refusalFor and is refused, never defaulted to unlimited.
+      const imageEnt = resolveEntitlement(user);
+      let imageRefusal: EntitlementRefusal | null = refusalFor(imageEnt);
+      if (!imageRefusal && (imageEnt.kind === "trial" || imageEnt.kind === "plan")) {
+        const imagesUsed = await countImagesThisMonth(user.id);
+        imageRefusal = imageQuotaRefusalFor(imageEnt, imagesUsed);
+      }
       if (imageRefusal) {
         sendJson(res, 402, {
           success: false,
@@ -846,6 +856,16 @@ export default async function vercelHandler(
           contentType as ContentType,
           mergedDetails as PropertyDetails,
         );
+
+        // Count the image against the monthly allowance (durable per-account
+        // row; see src/lib/image-quota.ts). Recorded only after the image
+        // exists, and a counting failure must not fail a generation whose
+        // cost was already paid — it is logged loudly instead.
+        try {
+          await recordImageGeneration(user.id, contentType as string);
+        } catch (recErr) {
+          console.error("[team-site] /api/generate-image record-usage error:", recErr);
+        }
 
         sendJson(res, 200, { success: true, imageDataUrl, ...(imageFairHousing ? { fairHousing: imageFairHousing } : {}) });
         return;

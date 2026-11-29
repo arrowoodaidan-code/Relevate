@@ -34,9 +34,11 @@ async function run() {
   const s = await db`DELETE FROM sessions WHERE user_id = ${userId}`;
   const dt = await db`DELETE FROM design_templates WHERE user_id = ${userId}`;
   const t = await db`DELETE FROM templates WHERE user_id = ${userId}`;
+  // generated_images keys on user_id — must go before the users row (FK).
+  const gi = await db`DELETE FROM generated_images WHERE user_id = ${userId}`;
   const u = await db`DELETE FROM users WHERE id = ${userId}`;
   console.log(
-    `deleted: gen_content=${gen.length} properties=${p.length} sessions=${s.length} design_templates=${dt.length} templates=${t.length} user=${u.length}`,
+    `deleted: gen_content=${gen.length} properties=${p.length} sessions=${s.length} design_templates=${dt.length} templates=${t.length} generated_images=${gi.length} user=${u.length}`,
   );
   const left = await db`SELECT id FROM users WHERE id = ${userId}`;
   console.log(left.length === 0 ? "USER_REMOVED" : "USER_STILL_PRESENT");
