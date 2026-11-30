@@ -467,6 +467,194 @@ export const posts: BlogPost[] = [
       },
     ],
   },
+  {
+    slug: "the-14-advertising-rules-south-carolina",
+    title: "The 14 Advertising Rules That Actually Apply to a South Carolina Listing",
+    excerpt:
+      "Advertising compliance sounds like a vague cloud of risk. It isn't. For a South Carolina listing it comes to 14 specific, sourced rules — 8 federal, 6 state. Here is every one in plain language, with what it means when you write a flyer.",
+    date: "2026-11-29",
+    readTime: "7 min read",
+    category: "Compliance",
+    tags: ["advertising compliance", "fair housing", "South Carolina", "real estate marketing", "flyer rules"],
+    content: [
+      {
+        type: "p",
+        text: "Ask most agents what the advertising rules are and you get a shrug: “a lot of them, somewhere, about fair housing.” For a South Carolina listing they come to a count — 14: eight federal, six South Carolina — and each one is specific, written down, and quotable.",
+      },
+      {
+        type: "p",
+        text: "This post is the list itself. Every rule below is quoted or closely paraphrased from Relevate's compliance research dataset — the same dataset the product's checklist runs on — and each rule was read from a primary source: the U.S. Code, the Code of Federal Regulations, scstatehouse.gov, NAR, the FTC. The dataset records the date every source was read.",
+      },
+      {
+        type: "quote",
+        text: "This is a research aid, not legal advice, and it is not a compliance certification. It covers federal law and South Carolina only — no other state is covered here — and it is not exhaustive. Your broker and your state commission have the final say.",
+      },
+      { type: "h2", text: "The 8 federal rules" },
+      { type: "h3", text: "1. Nothing in the ad may indicate a preference based on a protected class" },
+      {
+        type: "p",
+        text: "The Fair Housing Act makes it unlawful to make, print, or publish — or cause to be made, printed, or published — any notice, statement, or advertisement about the sale or rental of a dwelling that indicates any preference, limitation, or discrimination based on race, color, religion, sex, handicap, familial status, or national origin, or an intention to make such a preference. — 42 U.S.C. § 3604(c)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Describe the property, not the people you want in it. “Perfect for young families” and “ideal Christian community” both say who should live there — and both cross the line.",
+      },
+      { type: "h3", text: "2. The rule reaches photos and symbols, not just words" },
+      {
+        type: "p",
+        text: "HUD's implementing regulation says advertising may not convey a preference or limitation tied to a protected class — and it names the surfaces explicitly: flyers, brochures, signs, banners, posters, billboards, and photographs, illustrations, and symbols. — 24 CFR § 100.75",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Your photo collage is regulated text. An all-one-demographic set of lifestyle images can convey a preference without a single readable word.",
+      },
+      { type: "h3", text: "3. Where you advertise matters too" },
+      {
+        type: "p",
+        text: "The same regulation bars selecting advertising media or locations that deny any segment of the housing market information on the basis of a protected class, and bars refusing ad placement — or pricing it differently — on those grounds. — 24 CFR § 100.75(c)(3)–(4)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Placement is part of the message: don't market the listing only where one group of buyers will ever see it. This is also the federal hook behind the special restrictions platforms put on paid housing ads.",
+      },
+      { type: "h3", text: "4. There is no federal banned-word list" },
+      {
+        type: "p",
+        text: "The old list of “prohibited words” lived in 24 CFR Part 109 — and Part 109 is no longer in the CFR; the dataset records that finding so nothing builds on it. The operative standard is the statutory one: whether the ad's words, phrases, photos, or symbols convey a preference tied to a protected class. — 24 CFR § 100.75(c)(1)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "There is no official safe-word list to memorize. The test is meaning, not vocabulary — which is also why a human eye beats a keyword filter.",
+      },
+      { type: "h3", text: "5. The 11×14 fair housing poster — on the wall, not on the flyer" },
+      {
+        type: "p",
+        text: "The one federal display duty is physical: post and maintain the prescribed 11×14 fair housing poster at the place of business where dwellings are offered for sale or rent, at covered dwellings, and at places of business that take part in real-estate brokerage services. — 24 CFR §§ 110.10, 110.25",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Nothing in this rule touches your flyer. It is about walls: the brokerage office, and the sites where dwellings are being offered.",
+      },
+      { type: "h3", text: "6. The Equal Housing Opportunity footer line — recommended, not required" },
+      {
+        type: "p",
+        text: "Industry convention, not statute: add an “Equal Housing Opportunity” statement line — optionally with the EHO logo — as a default footer on flyer and social templates. The dataset is explicit that this is recommended practice; the federal mandate is the poster rule above, not a line on every ad. — NAR, logos and trademark rules",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Default the EHO line into your flyer footer. Just don't call it law — it is the convention agents and MLSs expect, nothing more.",
+      },
+      { type: "h3", text: "7. If you use the EHO logo, use a NAR-published file" },
+      {
+        type: "p",
+        text: "NAR publishes the Equal Housing Opportunity house mark for business use. The dataset's provenance finding: use only a NAR-hosted file — never the third-party EPS variant from equalhousinglogo.com — and keep the 24 CFR § 110.25 legend text alongside the mark. — nar.realtor, Equal Housing Opportunity logo",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Logo from NAR's own download page, legend text next to it. And the text line alone is already enough — the logo is optional either way.",
+      },
+      { type: "h3", text: "8. Every claim must be true — and you own it, even the AI's" },
+      {
+        type: "p",
+        text: "The FTC Act requires advertising to be truthful and non-deceptive, with claims substantiated before they are made. Advertisers are liable for the claims in their ads — including copy generated by AI. — FTC Act § 5; FTC “Advertising & Marketing” guidance",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "“Best views in the county” is a claim you must be able to back before it prints. AI writes fast; substantiation stays yours.",
+      },
+      { type: "h2", text: "The 6 South Carolina rules" },
+      { type: "h3", text: "9. The full name of your brokerage firm — the line a South Carolina ad cannot miss" },
+      {
+        type: "p",
+        text: "Every advertisement of a licensee's real estate services — or of real estate owned in whole or in part by another person — must identify the full name of the brokerage firm the licensee is employed by and supervised under. Advertising on the internet or in other electronic media may meet the requirement with a link to the firm's homepage, and a firm trading under a trade or franchise name must also reveal the identity of the franchisee or holder of the trade name. — S.C. Code § 40-57-135(E)(2)–(3)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "On a printed flyer there is no alternative: the full brokerage firm name goes on. Online, the statute's own alternative is a link to the firm's homepage.",
+      },
+      { type: "h3", text: "10. Someone else's listing: written authorization, plus clear credit" },
+      {
+        type: "p",
+        text: "A licensee who is not associated with the listing brokerage may advertise real estate owned by another person only with written authorization from the listing brokerage firm — and must acknowledge the listing brokerage in the advertisement in a clear and conspicuous way. And there is no advertising, marketing, or offering to transact another person's real estate without a written listing agreement (or sublease authorization) in place first. — S.C. Code § 40-57-135(E)(1)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Sharing another brokerage's listing means the listing brokerage's name appears clearly on the ad — and the written authorization exists before the ad does.",
+      },
+      { type: "h3", text: "11. Team advertising carries both names" },
+      {
+        type: "p",
+        text: "Team advertising must contain the team name and the full name of the real estate brokerage firm, displayed in a conspicuous way. The team and its members must display and promote that they are directly connected to the brokerage firm, and the firm's name must be displayed prominently, visibly, and in a meaningful and conspicuous way on all methods of advertising. Team names may not include “realty,” “real estate,” “realtors,” or similar terms suggesting a brokerage, and no team may imply that it is a separate entity from its firm. — S.C. Code § 40-57-360(D)–(F)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "On a team, both names go on the flyer — and the team name can't sound like its own brokerage.",
+      },
+      { type: "h3", text: "12. False and misleading promises are license-discipline grounds" },
+      {
+        type: "p",
+        text: "A South Carolina licensee may be denied a license or disciplined for pursuing “a continued and flagrant course of misrepresentation” or making “false and misleading promises through any medium of advertising or otherwise.” — S.C. Code § 40-57-710(4)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "“Misleading” is broader than lying: a promise the facts don't support is the pattern this statute names. Quote the property, not the outcome.",
+      },
+      { type: "h3", text: "13. South Carolina's own fair housing act" },
+      {
+        type: "p",
+        text: "The state statute tracks the federal one: it is unlawful to make, print, or publish — or cause to be made, printed, or published — any advertisement about the sale or rental of a dwelling indicating any preference, limitation, or discrimination based on race, color, religion, sex, handicap, familial status, or national origin. Enforcement runs through the South Carolina Human Affairs Commission. — S.C. Code § 31-21-40(3)",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "It adds no new class and no new word list — it adds a second enforcement route at home. “Federally fine” is not the whole test.",
+      },
+      { type: "h3", text: "14. What South Carolina does not require" },
+      {
+        type: "p",
+        text: "The last South Carolina rule is a negative finding, verified by reading the full text of Title 40 Chapter 57 and the Chapter 105 regulations: neither requires a license number nor a telephone number on a licensee's advertising. The phone-number provisions that exist are record-keeping and commission-notification duties, not ad-content duties. — S.C. Code Title 40, Ch. 57; S.C. Code Regs. Ch. 105",
+      },
+      {
+        type: "tip",
+        title: "On a flyer",
+        text: "Nobody can fail your South Carolina flyer for a missing license number or phone number. The line that is required is number 9: the brokerage firm name.",
+      },
+      { type: "h2", text: "What this list is not" },
+      {
+        type: "p",
+        text: "It is not every rule that touches your marketing, and it is not a certification. Deliberately outside this list:",
+      },
+      {
+        type: "ul",
+        items: [
+          "Your brokerage's own office policy — the broker of record can require more than statute does.",
+          "Your MLS's display and attribution rules — those are contractual, set market by market, so no single text governs them.",
+          "Any state other than South Carolina — the product's scope is federal + South Carolina, and no other state's requirements are offered here.",
+          "Paid-platform housing-ad policies — Meta and Google do restrict housing-ad targeting, but the dataset could not verify a live citation for either, so they are not presented as rules here.",
+        ],
+      },
+      {
+        type: "p",
+        text: "And what the product does with the list is deliberately modest. In Relevate's design editor, the compliance checklist is built from this exact dataset: for the flyer or social post you are designing, it shows how many of the 14 rules apply, quotes each one, and lists the rules that touch other formats separately. Ticks are your own notes, not a verdict — the tool never tells you an ad “is compliant.” The brokerage-name rule above is in that list. When a generated draft trips a fair-housing risk pattern, the draft tells you what was flagged or removed and where it came from. The judgment stays with you and your broker.",
+      },
+      {
+        type: "p",
+        text: "That is the honest version of what software can do here: put the real rules in front of you at the moment you design, flag the obvious, then get out of the way. Keep this list — fourteen items to check beats a vague cloud of risk every time you write a flyer. And if you want the list beside the editor instead of in a browser tab, Relevate's checklist runs on exactly this dataset.",
+      },
+    ],
+  },
 ];
 
 
