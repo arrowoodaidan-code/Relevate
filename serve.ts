@@ -741,6 +741,11 @@ for (let attempt = 1; ; attempt++) {
                 contentType,
                 source: result.source,
                 ...(result.fairHousing ? { fairHousing: result.fairHousing } : {}),
+                // Open-house schedule guard (spec:
+                // flyer-open-house-text-guard.md): what the deterministic
+                // pass removed from the draft, surfaced so the agent is told
+                // a date was dropped — never silently.
+                ...(result.truthfulness ? { truthfulness: result.truthfulness } : {}),
                 ...(savedPropertyId ? { savedPropertyId } : {}),
               },
             });

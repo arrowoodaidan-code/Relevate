@@ -401,6 +401,13 @@ function AppDashboard() {
     origin?: "draft" | "input";
     hits?: Array<{ label: string; matched: string; note: string; outsideFederalSeven: boolean }>;
   } | null>(null);
+  // Open-house schedule guard (spec: flyer-open-house-text-guard.md): the
+  // server removed invented open-house scheduling because the agent supplied
+  // no date/time. Shown the same visible way as the fair-housing notice —
+  // never silently.
+  const [openHouseNotice, setOpenHouseNotice] = useState<{
+    removed: string[];
+  } | null>(null);
   const [copied, setCopied] = useState(false);
   const [customFeature, setCustomFeature] = useState("");
   const [activeTab, setActiveTab] = useState<"input" | "result">("input");
@@ -648,6 +655,7 @@ function AppDashboard() {
     renderedBodyRef.current = null;
     setRenderError(null);
     setFairHousingWarning(null);
+    setOpenHouseNotice(null);
     setGenUpgrade(null);
     setActiveTab("result");
 
@@ -668,6 +676,7 @@ function AppDashboard() {
       if (r.ok && r.data?.success && r.data?.data?.content) {
         setGeneratedContent(r.data.data.content);
         setFairHousingWarning(r.data.data.fairHousing ?? null);
+        setOpenHouseNotice(r.data.data.truthfulness ?? null);
         trackEvent("content_generated", { content_type: contentType });
         // Refresh usage + saved-properties grid (server upserts history on every generate).
         void refreshUsage();
@@ -1860,6 +1869,32 @@ function AppDashboard() {
 
 
               <div ref={resultRef} className="mt-4 min-h-[400px]">
+                {openHouseNotice && (
+                  <div
+                    className="mb-4 rounded-lg border border-emerald-800/40 bg-emerald-950/20 p-3"
+                    data-open-house-notice
+                    role="alert"
+                  >
+                    <p className="text-sm font-semibold text-emerald-200">
+                      Open house date removed — none was supplied
+                    </p>
+                    <p className="mt-1 text-xs leading-snug text-emerald-200/80">
+                      The draft stated an open-house date and time, but you didn&rsquo;t enter one,
+                      so the invented schedule was taken out. Add your real open-house date in the
+                      form and generate again to include it.
+                    </p>
+                    {openHouseNotice.removed.length > 0 && (
+                      <ul className="mt-2 space-y-1.5">
+                        {openHouseNotice.removed.map((line) => (
+                          <li key={line} className="text-xs leading-snug text-emerald-200/80">
+                            removed:{" "}
+                            <span className="rounded bg-black/40 px-1 py-0.5 font-mono text-[11px]">{line}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
                 {fairHousingWarning && (
                   <div
                     className={`mb-4 rounded-lg border p-3 ${fairHousingWarning.flagged ? "border-amber-700/50 bg-amber-950/30" : "border-emerald-800/40 bg-emerald-950/20"}`}

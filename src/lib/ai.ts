@@ -19,6 +19,7 @@ import {
   urgencyHits,
   stripMarkdown,
   ensureEmailOptOut,
+  stripInventedOpenHouse,
 } from "./truthfulness";
 import type { FairHousingHit } from "./fair-housing";
 import { randomUUID } from "node:crypto";
@@ -266,34 +267,61 @@ function capHashtags(content: string, max = 5): string {
 
 /**
  * Deterministic truthfulness enforcement (spec:
- * generated-content-truthfulness §1–§3). Runs on EVERY candidate — model,
- * mock, and strict-retry output alike — in a fixed order:
+ * generated-content-truthfulness §1–§3, plus flyer-open-house-text-guard.md).
+ * Runs on EVERY candidate — model, mock, and strict-retry output alike — in a
+ * fixed order:
  *   1. hashtag cap (social, owner directive Aug 13);
  *   2. markdown strip (social — raw `**INSTAGRAM:**`/`---` used to ship
  *      literally into Instagram);
  *   3. urgency sentence removal (all types — banned outright);
- *   4. email opt-out footer (email — CAN-SPAM, appended when missing);
- *   5. bracketed-placeholder strip (task fa4a26ae).
- * Returns the cleaned text plus the urgency hits that were removed, so the
- * caller can tell the agent their draft was rewritten instead of silently
- * shipping altered copy (§4).
+ *   4. open-house schedule removal (all types — when the agent supplied
+ *      neither a date nor a time, any open-house scheduling in the draft is
+ *      invented; a supplied schedule is the agent's own claim and is left
+ *      alone);
+ *   5. email opt-out footer (email — CAN-SPAM, appended when missing);
+ *   6. bracketed-placeholder strip (task fa4a26ae).
+ * Returns the cleaned text plus the urgency hits and the open-house lines
+ * that were removed, so the caller can tell the agent their draft was
+ * rewritten instead of silently shipping altered copy (§4).
+ *
+ * `skipOpenHouseGuard` is set by the refine flow, which has no PropertyDetails
+ * to compare a supplied date against — stripping there could delete the
+ * agent's own supplied schedule, so the guard does not run on refinements.
  */
 function applyDeterministicGuards(
   contentType: ContentType,
   raw: string,
   details?: PropertyDetails,
-): { text: string; removedUrgencyHits: FairHousingHit[] } {
+  skipOpenHouseGuard = false,
+): {
+  text: string;
+  removedUrgencyHits: FairHousingHit[];
+  removedOpenHouse: string[];
+} {
   let text = contentType === "social-media-post" ? capHashtags(raw) : raw;
   const preUrgency = text;
   if (contentType === "social-media-post") {
     text = stripMarkdown(text);
   }
   text = stripUrgencySentences(text);
+  const openHouseGuard = skipOpenHouseGuard
+    ? { text, removed: [] as string[] }
+    : stripInventedOpenHouse(
+        text,
+        Boolean(
+          details?.openHouseDate?.trim() || details?.openHouseTime?.trim(),
+        ),
+      );
+  text = openHouseGuard.text;
   if (contentType === "email-campaign") {
     text = ensureEmailOptOut(text, details?.agentAddress);
   }
   text = stripBracketPlaceholders(text);
-  return { text, removedUrgencyHits: urgencyHits(preUrgency) };
+  return {
+    text,
+    removedUrgencyHits: urgencyHits(preUrgency),
+    removedOpenHouse: openHouseGuard.removed,
+  };
 }
 
 /** Merge two hit lists, dropping duplicate matched phrases, preserving order. */
@@ -328,6 +356,18 @@ function inputFairHousingHits(details: PropertyDetails): FairHousingHit[] {
 }
 
 /**
+ * What the open-house schedule guard removed from the SHIPPED draft
+ * (spec: flyer-open-house-text-guard.md §5). `openHouseDateRemoved` is true
+ * when the agent supplied neither a date nor a time and the deterministic
+ * guard took invented open-house scheduling out; `removed` carries the lines
+ * so the agent sees exactly what changed and can add a real date.
+ */
+export interface OpenHouseOutcome {
+  openHouseDateRemoved: boolean;
+  removed: string[];
+}
+
+/**
  * Generate marketing content for a property listing.
  * Uses OpenAI if OPENAI_API_KEY is set, otherwise returns mock data.
  * Saves generated content to the team database.
@@ -339,6 +379,7 @@ export async function generateContent(
   content: string;
   source: "openai" | "mock";
   fairHousing?: FairHousingOutcome;
+  truthfulness?: OpenHouseOutcome;
 }> {
   // Spec §4: scan the agent's INPUT before generation. If the draft comes
   // back clean but the input carried risk phrasing, the model neutralised it
@@ -363,9 +404,17 @@ export async function generateContent(
   }
 
   // Deterministic guards: hashtag cap, markdown strip, urgency removal,
-  // email opt-out, bracket strip — see applyDeterministicGuards.
+  // open-house schedule removal, email opt-out, bracket strip — see
+  // applyDeterministicGuards.
   const guarded = applyDeterministicGuards(contentType, content, details);
   content = guarded.text;
+
+  // Spec §5 (open-house guard): never remove a schedule silently — surface
+  // the removed lines so the agent can add a real open-house date.
+  const truthfulness: OpenHouseOutcome | undefined =
+    guarded.removedOpenHouse.length > 0
+      ? { openHouseDateRemoved: true, removed: guarded.removedOpenHouse }
+      : undefined;
 
   // Save to database (fire-and-forget — don't block the response)
   // Use a placeholder property ID from details or generate one
@@ -391,6 +440,7 @@ export async function generateContent(
       return {
         content,
         source,
+        ...(truthfulness ? { truthfulness } : {}),
         fairHousing: {
           flagged: false,
           repaired: true,
@@ -405,10 +455,18 @@ export async function generateContent(
       return {
         content,
         source,
+        ...(truthfulness ? { truthfulness } : {}),
         fairHousing: { flagged: false, repaired: true, origin: "input", hits: inputHits },
       };
     }
-    return { content, source };
+    return { content, source, ...(truthfulness ? { truthfulness } : {}) };
+  }
+  if (truthfulness) {
+    console.warn(
+      "[truthfulness] invented open-house schedule removed from generated %s: %s",
+      contentType,
+      truthfulness.removed.join(" | "),
+    );
   }
   console.warn(
     "[fair-housing] risk patterns in generated %s: %s",
@@ -419,14 +477,19 @@ export async function generateContent(
     try {
       const retryContent = await generateWithOpenAI(contentType, details, firstScan);
       // The strict retry is a fresh generation and gets the SAME deterministic
-      // guards as the first pass (hashtags, markdown, urgency, email opt-out,
-      // bracket strip) before it is scanned again.
+      // guards as the first pass (hashtags, markdown, urgency, open-house
+      // schedule, email opt-out, bracket strip) before it is scanned again.
       const guardedRetry = applyDeterministicGuards(contentType, retryContent, details);
       const retryScan = scanFairHousing(guardedRetry.text);
+      const retryTruthfulness: OpenHouseOutcome | undefined =
+        guardedRetry.removedOpenHouse.length > 0
+          ? { openHouseDateRemoved: true, removed: guardedRetry.removedOpenHouse }
+          : undefined;
       if (retryScan.clean) {
         return {
           content: guardedRetry.text,
           source,
+          ...(retryTruthfulness ? { truthfulness: retryTruthfulness } : {}),
           fairHousing: {
             flagged: false,
             repaired: true,
@@ -443,6 +506,7 @@ export async function generateContent(
   return {
     content,
     source,
+    ...(truthfulness ? { truthfulness } : {}),
     fairHousing: { flagged: true, hits: mergeHits(firstScan.hits, inputHits) },
   };
 }
@@ -1156,8 +1220,11 @@ export async function refineContent(
     // Truthfulness guards (spec §1–§3) run here too: a refinement must not
     // introduce urgency, ship markdown in a social post, or drop the email
     // opt-out footer that generation appended. (Refine has no PropertyDetails,
-    // so a dropped footer is re-added with the labelled address slot.)
-    applyDeterministicGuards(contentType, text).text;
+    // so a dropped footer is re-added with the labelled address slot.) The
+    // open-house schedule guard does NOT run here — without the generation
+    // input there is no way to tell the agent's own supplied date from an
+    // invented one, so stripping could delete the agent's real schedule.
+    applyDeterministicGuards(contentType, text, undefined, true).text;
   // Fair-housing phrasing in the user's own instruction ("make it appeal to
   // young families") — when the revised copy omits it, say so (spec §4).
   const instructionHits = scanFairHousing(instruction).hits;
