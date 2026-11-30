@@ -647,7 +647,7 @@ export const posts: BlogPost[] = [
       },
       {
         type: "p",
-        text: "And what the product does with the list is deliberately modest. In Relevate's design editor, the compliance checklist is built from this exact dataset: for the flyer or social post you are designing, it shows how many of the 14 rules apply, quotes each one, and lists the rules that touch other formats separately. Ticks are your own notes, not a verdict — the tool never tells you an ad “is compliant.” The brokerage-name rule above is in that list. When a generated draft trips a fair-housing risk pattern, the draft tells you what was flagged or removed and where it came from. The judgment stays with you and your broker.",
+        text: "And what the product does with the list is deliberately modest. In Relevate's design editor, the compliance checklist is built from this exact dataset: for the flyer or social post you are designing, it shows how many of the 14 rules apply, quotes each one, and lists the rules that touch other formats separately. Ticks are your own notes, not a verdict — the tool never tells you an ad “is compliant.” When a South Carolina render is missing the brokerage firm name, it warns you. When a generated draft trips a fair-housing risk pattern, the draft tells you what was flagged or removed and where it came from. The judgment stays with you and your broker.",
       },
       {
         type: "p",
