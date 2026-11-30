@@ -54,9 +54,21 @@ function TermsPage() {
           <p className="text-sm leading-relaxed text-emerald-200/70 sm:text-base">
             These Terms of Service (&quot;Terms&quot;) govern your use of Relevate, the AI marketing assistant for
             real estate agents. In these Terms, &quot;Relevate&quot;, &quot;we&quot;, &quot;us&quot; and
-            &quot;our&quot; mean Relevate, the operator of the service, and &quot;you&quot; means the agent or
+            &quot;our&quot; mean the service and the person who operates it, and &quot;you&quot; means the agent or
             brokerage that creates an account or uses the service.
           </p>
+
+          <Section title="Who you are dealing with">
+            <p>
+              Relevate is a trading name, not a registered legal entity. No corporation, limited liability company,
+              partnership or similar entity has been formed to operate it, and it is not registered with any company
+              registry. You are therefore contracting with the individual who operates the service rather than with a
+              company, and everything below should be read on that basis.
+            </p>
+            <p>
+              If you or your brokerage need to contract with a registered entity, do not subscribe until that changes.
+            </p>
+          </Section>
 
           <Section title="Acceptance">
             <p>
