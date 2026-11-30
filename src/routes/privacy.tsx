@@ -54,7 +54,8 @@ function PrivacyPage() {
           <p className="text-sm leading-relaxed text-emerald-200/70 sm:text-base">
             This policy explains what Relevate collects when you create an account or use the service, why we
             collect it, who processes it, and how to reach us about it. &quot;Relevate&quot; and &quot;we&quot;
-            mean Relevate, the operator of the AI marketing assistant for real estate agents.
+            mean the AI marketing assistant for real estate agents operated by Aidan Arrowood, an individual trading
+            as Relevate.
           </p>
 
           <Section title="What we collect">
