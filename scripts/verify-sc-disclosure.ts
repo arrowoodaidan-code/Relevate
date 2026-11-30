@@ -131,6 +131,14 @@ check("warnings: SC + missing brokerage -> warning cites 40-57-135(E)(2)", wMiss
 check("warnings: SC message names the brokerage as the missing element", wMissing.some((m) => m.message.includes("brokerage name")), JSON.stringify(wMissing));
 const wFull = disclosureWarnings({ jurisdiction: "SC", brokerageName: "Palmetto Coast Properties", agentName: "Dana Ruiz", brokerName: "Marta Reyes" });
 check("warnings: SC full fields -> no warning", wFull.length === 0, JSON.stringify(wFull));
+// SPEC PIN (spec sc-brokerage-name-warning): the SC branch fires when the
+// brokerage name is "empty or whitespace" — nothing else triggers it.
+const wWhitespaceOnly = disclosureWarnings({ jurisdiction: "SC", agentName: "Dana Ruiz", brokerageName: "   " });
+check("warnings: SC + whitespace-only brokerage -> warning fires", wWhitespaceOnly.some((m) => m.level === "warning" && m.message.includes("40-57-135(E)(2)")), JSON.stringify(wWhitespaceOnly));
+const wPadded = disclosureWarnings({ jurisdiction: "SC", agentName: "Dana Ruiz", brokerName: "Marta Reyes", brokerageName: "  Palmetto Coast Properties  " });
+check("warnings: SC + padded brokerage name -> silent (trimmed as present)", wPadded.length === 0, JSON.stringify(wPadded));
+const wNameOnly = disclosureWarnings({ jurisdiction: "SC", brokerageName: "Palmetto Coast Properties" });
+check("warnings: SC + brokerage name present, every other field empty -> nothing else triggers", wNameOnly.length === 0, JSON.stringify(wNameOnly));
 const wLic = disclosureWarnings({ jurisdiction: "SC", brokerageName: "Palmetto Coast Properties", agentLicense: "SC123456" });
 check("warnings: SC + licence supplied -> no demand message", wLic.every((m) => !/(licence|license) number is required/i.test(m.message) && !/must include a (licence|license) number/i.test(m.message)), JSON.stringify(wLic));
 // PRODUCT SCOPE (task a0abba71, merged in PR #26): TX/FL/CA are OUT of the
